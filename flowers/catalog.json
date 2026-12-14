@@ -1,0 +1,48 @@
+{
+  "flowers": [
+    {
+      "name": "藏柳",
+      "id": "flower-4",
+      "works": [
+        {
+          "photo": "/images/flower-4.jpg",
+          "date": "2026.10.04",
+          "place": "雅鲁藏布大峡谷"
+        }
+      ]
+    },
+    {
+      "name": "未名",
+      "id": "flower-5",
+      "works": [
+        {
+          "photo": "/images/flower-5.jpg",
+          "date": "2026.10.05",
+          "place": "巴松措 · 错高村"
+        }
+      ]
+    },
+    {
+      "name": "大丽花",
+      "id": "flower-6",
+      "works": [
+        {
+          "photo": "/images/flower-6.jpg",
+          "date": "2026.10.06",
+          "place": "巴松措 · 民宿"
+        }
+      ]
+    },
+    {
+      "name": "格桑花",
+      "id": "flower-7",
+      "works": [
+        {
+          "photo": "/images/flower-7.jpg",
+          "date": "2026.10.07",
+          "place": "拉萨 · 布达拉宫"
+        }
+      ]
+    }
+  ]
+}

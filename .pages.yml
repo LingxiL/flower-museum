@@ -1,0 +1,124 @@
+media:
+  input: images
+  output: /images
+content:
+- name: flowers
+  label: 花的馆藏
+  type: file
+  format: json
+  path: flowers/catalog.json
+  fields:
+  - name: flowers
+    label: 花档案
+    type: object
+    list: true
+    fields:
+    - name: name
+      label: 花名
+      type: string
+      required: true
+    - name: id
+      label: 固定编号
+      type: string
+      hidden: true
+    - name: cover
+      label: 馆藏墙封面（可选，默认第一幅作品）
+      type: image
+    - name: works
+      label: 作品
+      type: object
+      list: true
+      fields:
+      - name: photo
+        label: 作品图片
+        type: image
+        required: true
+      - name: title
+        label: 作品名
+        type: string
+      - name: date
+        label: 拍摄日期
+        type: string
+      - name: place
+        label: 地点
+        type: string
+      - name: note
+        label: 作品故事
+        type: text
+    - name: story
+      label: 关于这朵花的故事
+      type: text
+    - name: botany
+      label: 别名、学名与科属
+      type: text
+    - name: care
+      label: 花期与养护
+      type: text
+    - name: meaning
+      label: 花语
+      type: text
+    - name: beijing
+      label: 北京寻花
+      type: text
+    - name: sources
+      label: 参考资料与出处
+      type: text
+- name: shows
+  label: 特展管理
+  type: file
+  format: json
+  path: exhibitions/catalog.json
+  fields:
+  - name: shows
+    label: 展览
+    type: object
+    list: true
+    fields:
+    - name: title
+      label: 展名
+      type: string
+      required: true
+    - name: id
+      label: 固定编号
+      type: string
+      hidden: true
+    - name: period
+      label: 日期
+      type: string
+    - name: intro
+      label: 前言
+      type: text
+    - name: photos
+      label: 按展出顺序从图库选择已有作品
+      type: image
+      list: true
+- name: entrance
+  label: 序厅管理
+  type: file
+  format: json
+  path: entrance.json
+  fields:
+  - name: title
+    label: 馆名
+    type: string
+    required: true
+  - name: cover
+    label: 序厅横图
+    type: image
+    required: true
+  - name: alt
+    label: 图片描述
+    type: string
+- name: about
+  label: 关于我们
+  type: file
+  format: json
+  path: about.json
+  fields:
+  - name: title
+    label: 标题
+    type: string
+    required: true
+  - name: text
+    label: 介绍
+    type: text

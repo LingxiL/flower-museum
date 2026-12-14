@@ -1,0 +1,15 @@
+{
+  "shows": [
+    {
+      "title": "西藏之旅",
+      "id": "trip",
+      "period": "2026 年 10 月 4—7 日",
+      "photos": [
+        "/images/flower-4.jpg",
+        "/images/flower-5.jpg",
+        "/images/flower-6.jpg",
+        "/images/flower-7.jpg"
+      ]
+    }
+  ]
+}
