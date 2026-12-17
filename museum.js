@@ -85,14 +85,14 @@ function start(entrance, catalog, exhibitions, about) {
         ? flower.works.map(work => figure(work, flower)).join('')
         : image(flower.cover, flower.name);
       main.innerHTML = '<section class="archive">' + back +
-        '<article class="spread">' +
+        '<article class="spread' + (pictures && flower.story?.trim() ? ' with-story' : '') + '">' +
         (pictures ? '<div class="plates">' + pictures + '</div>' : '') +
-        '<div class="reading"><h1>' + escapeText(flower.name) + '</h1>' +
+        '<div class="reading"><div class="flower-title"><h1>' + escapeText(flower.name) + '</h1>' +
         (english ? '<div lang="en" class="english">' + escapeText(english) + '</div>' : '') +
-        paragraph(flower.story) +
+        '</div><div class="story-body">' + paragraph(flower.story) +
         (date ? '<div class="colophon" aria-label="写作时间">' + escapeText(date) + '</div>' : '') +
         details + related.map(item => link(item, ' · 特展')).join('') +
-        '</div></article></section>';
+        '</div></div></article></section>';
     } else if (show) {
       const pictures = show.photos.map(path => {
         const entry = works.get(path);

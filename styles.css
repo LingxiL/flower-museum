@@ -142,3 +142,15 @@ section.archive:not(#gallery) p { margin: 0 0 .6em }
   section.archive:not(#gallery) :is(p, figcaption) { font-size: 16px }
   .reading .english { font-size: 18px }
 }
+
+@media(min-width:801px) {
+  section.archive:has(.with-story) { position:relative; padding-top:44px }
+  .archive:has(.with-story) nav { position:absolute; top:48px; left:0; margin:0 }
+  .spread.with-story { column-gap:68px; grid-template-rows:auto auto }
+  .with-story .reading { display:contents }
+  .with-story .flower-title { grid-area:1/2; padding-bottom:20px }
+  .with-story .flower-title h1 { margin:0; line-height:1.08 }
+  .with-story .english { margin:4px 0 0; line-height:1.2 }
+  .with-story .plates { grid-area:2/1 }
+  .with-story .story-body { grid-area:2/2; min-width:0 }
+}
