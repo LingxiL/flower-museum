@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>鲜花博物馆</title>
+  <link rel="stylesheet" href="styles.css?v=spread1217b">
+  <script defer src="sweep.js"></script>
+  <script defer src="museum.js?v=spread1217a"></script>
+<meta name="robots" content="noindex">
+<style>
+:root{--gap:56px;--offset:24px}
+.menu,.archive nav{display:none}
+#proof{display:flex;position:sticky;top:0;z-index:9;align-items:center;justify-content:center;gap:22px;background:#f7f5eef7;border-bottom:1px solid #ded9cc;padding:12px 8px;color:#625c51;font:14px "Songti SC","Noto Serif CJK SC",serif}
+#proof div{display:flex;align-items:center;gap:4px}
+#proof span{margin-right:8px}
+#proof button{margin:0;padding:7px 10px;border:0;cursor:pointer;background:transparent;color:inherit;border-radius:3px;font:inherit}
+#proof button:hover{background:#ede8dd}
+#proof button[aria-pressed=true]{background:#332f27;color:#fffdf7}
+#proof a{font-size:13px}
+.archive .spread{column-gap:var(--gap)}
+.archive .reading{padding-top:var(--offset)}
+@media(max-width:800px){
+#proof{flex-wrap:wrap;gap:6px 12px;font-size:13px}
+#proof button{padding:7px}
+#proof span{display:none}
+.archive .spread .plates{margin-bottom:var(--gap)}
+#proof .align{display:none}
+#proof:before{content:'上下间距'}
+.archive .reading{padding-top:0}
+}
+</style>
+</head>
+<body>
+  <details class="menu"><summary>目录</summary><nav></nav></details>
+  <aside id="proof" aria-label="排版对照">
+<div role="group" aria-label="图文间距" data-var="gap"><span>图文间距</span>
+<button value="36">A · 36</button><button value="48">B · 48</button><button value="56">C · 56</button><button value="68">D · 68</button></div>
+<div class="align" role="group" aria-label="文字位置" data-var="offset"><span>文字</span>
+<button value="0">顶端对齐</button><button value="24">下移 24</button></div>
+<a href="./#flower-柠檬">看正式版 ↗</a>
+</aside>
+<script>
+const proofURL=new URL(location.href);
+proofURL.hash='flower-柠檬';
+for(const group of document.querySelectorAll('#proof [data-var]')){
+  const key=group.dataset.var;
+  const choices=Array.from(group.querySelectorAll('button'));
+  function selectChoice(value){
+    document.documentElement.style.setProperty('--'+key,value+'px');
+    for(const b of choices)b.setAttribute('aria-pressed',String(value===b.value));
+    proofURL.searchParams.set(key,value);
+    history.replaceState(null,'',proofURL);
+  }
+  for(const b of choices)b.onclick=()=>selectChoice(b.value);
+  selectChoice(choices.find(b=>b.value===proofURL.searchParams.get(key))?.value ?? (key==='gap'?'56':'24'));
+}
+</script>
+<main><section>正在打开馆藏…</section></main>
+</body>
+</html>
