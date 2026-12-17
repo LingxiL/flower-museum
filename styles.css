@@ -31,7 +31,33 @@ body[data-line="shadow"] .sweep-image{box-shadow:0 4px 14px #453c2925}
 @font-face{font-family:CollectionSong;src:url(fonts/CollectionSong.otf)}
 body,.menu,.tools,button,textarea,input,select{font-family:CollectionSong,"Songti SC","Noto Serif CJK SC","SimSun",serif}
 .wall label,h2,h3{letter-spacing:.09em}
-article p,section>p,figcaption{line-height:1.95;letter-spacing:.025em;max-width:38em}
+/* Long-form text uses a full system face so missing glyphs do not switch fonts. */
+section:not(#gallery) {
+  width: min(88%, 920px);
+  padding-inline: 0;
+  --reading-font: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+}
+section:not(#gallery) :is(p, figcaption) {
+  font-family: var(--reading-font);
+  font-size: 18px;
+  line-height: 1.95;
+  letter-spacing: .015em;
+  max-width: none;
+  text-align: justify;
+  text-align-last: start;
+  line-break: strict;
+}
+section:not(#gallery) p { margin: 0 0 .85em }
+article > img { width: 100%; height: auto; margin: 0 0 2rem }
+article figure { margin: 1.5rem 0 2.25rem }
+article figure img { margin-inline: auto }
+article figcaption { margin-top: .8rem }
+article figcaption p { margin-top: .65rem }
+@media(max-width:600px) {
+  section:not(#gallery) { padding-top: 4.5rem }
+  section:not(#gallery) :is(p, figcaption) { font-size: 17px; line-height: 1.9 }
+  article > img { margin-bottom: 1.5rem }
+}
 small,nav,.menu,.tools{letter-spacing:.04em}
 article h1,section>h1{font-size:clamp(28px,3vw,46px);letter-spacing:.09em}
 .titlepanel{justify-items:start;padding-inline-start:19%;box-sizing:border-box}
