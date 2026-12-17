@@ -101,7 +101,7 @@ article a{display:block;margin:1em 0}
 
 /* Flower archive — facing pages */
 section.archive:not(#gallery) { width: min(88%, 1300px); max-width: none }
-.spread { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 6%; align-items: start }
+.spread { display: grid; grid-template-columns: repeat(2,47%); justify-content: center; column-gap: clamp(24px,3%,40px); align-items: start }
 .plates:where(:has(> img:only-child), :has(> figure:only-child):not(:has(p))) {
   position: sticky; top: 72px;
 }
@@ -132,6 +132,10 @@ section.archive:not(#gallery) p { margin: 0 0 .6em }
   font-variant-numeric: lining-nums tabular-nums;
 }
 .reading h2 { font-size: 1.2rem; margin: 2.5rem 0 .75rem }
+@media(min-width:801px) {
+  .plates img { object-position: right center }
+  section.archive:not(#gallery) .plates figcaption { text-align: right; text-align-last: auto }
+}
 @media(max-width:800px) {
   .spread { display: block }
   .spread > .plates { width: 72%; margin: 0 0 24px auto; position: static }
