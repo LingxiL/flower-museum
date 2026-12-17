@@ -9,7 +9,7 @@
   <script defer src="museum.js?v=spread1217a"></script>
 <meta name="robots" content="noindex">
 <style>
-:root{--space:68px;--lift:0px}
+:root{--space:88px;--lift:34px}
 #controls{position:fixed;bottom:14px;left:16px;max-width:calc(100% - 32px);z-index:10;font-size:14px;color:#625c51}
 #controls summary{width:fit-content;padding:6px 12px;background:#f7f5eef5;border:1px solid #d9d4c8;cursor:pointer}
 #controls[open] summary{margin-bottom:4px}
@@ -19,7 +19,13 @@
 section.archive:not(#gallery){padding-top:var(--space);padding-bottom:150px}
 .archive .spread{column-gap:68px}
 .archive .spread .plates{top:var(--space)}
-.archive .reading{margin-top:calc(0px - var(--lift))}
+@media(min-width:801px){
+.archive .reading{margin-top:calc(-1 * min(var(--lift),clamp(26px,3.1vw,44px)))}
+.archive .reading h1{line-height:1.08;margin-bottom:0}
+.archive .reading .english{margin:4px 0 16px;line-height:1.2}
+#controls #proof{gap:8px}
+}
+@media(max-width:800px){#controls{display:none}}
 @media(max-width:800px){
 #controls #proof .align{display:none}
 #controls #proof button{padding:6px}
@@ -40,14 +46,13 @@ section.archive:not(#gallery){padding-top:var(--space);padding-bottom:150px}
   <details id="controls" open>
 <summary>排版对照<span> · 展开</span></summary>
 <aside id="proof" aria-label="排版对照">
-<div role="group" aria-label="照片上方留白" data-var="space"><span>上方留白</span>
-<button value="48">48</button><button value="68">68</button><button value="88">88</button></div>
-<div class="align" role="group" aria-label="文字位置" data-var="lift"><span>图文间距 68</span>
-<button value="0">顶端对齐</button><button value="24">文字高 24</button></div>
+<div class="align" role="group" aria-label="花名位置" data-var="lift"><span>花名上移</span>
+<button value="24">A · 轻提</button><button value="34">B · 适中</button><button value="42">C · 再高一点</button></div>
 <a href="./#flower-柠檬">看正式版 ↗</a>
 </aside></details>
 <script>
 const proofURL=new URL(location.href);
+proofURL.searchParams.delete('space');
 proofURL.hash='flower-柠檬';
 for(const group of document.querySelectorAll('#proof [data-var]')){
   const key=group.dataset.var;
@@ -59,7 +64,7 @@ for(const group of document.querySelectorAll('#proof [data-var]')){
     history.replaceState(null,'',proofURL);
   }
   for(const b of choices)b.onclick=()=>{selectChoice(b.value);window.scrollTo(0,0)};
-  selectChoice(choices.find(b=>b.value===proofURL.searchParams.get(key))?.value ?? (key==='space'?'68':'0'));
+  selectChoice(choices.find(b=>b.value===proofURL.searchParams.get(key))?.value ?? '34');
 }
 </script>
 <main><section>正在打开馆藏…</section></main>
