@@ -11,7 +11,10 @@ content:
   - name: flowers
     label: 花档案
     type: object
-    list: true
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{name}"
     fields:
     - name: name
       label: 花名
