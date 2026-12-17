@@ -20,6 +20,9 @@ content:
       label: 花名
       type: string
       required: true
+    - name: englishName
+      label: 英文花名（可选，显示在中文花名下方）
+      type: string
     - name: id
       label: 固定编号
       type: string
@@ -51,6 +54,9 @@ content:
     - name: story
       label: 关于这朵花的故事
       type: text
+    - name: writtenAt
+      label: 写作落款（可选，如 2026 年冬 或 2026.12.17）
+      type: string
     - name: botany
       label: 别名、学名与科属
       type: text

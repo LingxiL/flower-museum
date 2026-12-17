@@ -79,9 +79,20 @@ function start(entrance, catalog, exhibitions, about) {
       const details = Object.entries(labels).map(([key, label]) => flower[key] ?
         '<h2>' + label + '</h2>' + paragraph(flower[key]) : '').join('');
       const related = shows.filter(exhibit => flower.works.some(work => exhibit.photos.includes(work.photo)));
-      main.innerHTML = '<section>' + back + '<article><h1>' + escapeText(flower.name) + '</h1>' +
-        (flower.works.length ? flower.works.map(work => figure(work, flower)).join('') : image(flower.cover, flower.name)) +
-        paragraph(flower.story) + details + related.map(item => link(item, ' · 特展')).join('') + '</article></section>';
+      const english = flower.englishName?.trim();
+      const date = String(flower.writtenAt ?? '').trim();
+      const pictures = flower.works.length
+        ? flower.works.map(work => figure(work, flower)).join('')
+        : image(flower.cover, flower.name);
+      main.innerHTML = '<section class="archive">' + back +
+        '<article class="spread">' +
+        (pictures ? '<div class="plates">' + pictures + '</div>' : '') +
+        '<div class="reading"><h1>' + escapeText(flower.name) + '</h1>' +
+        (english ? '<div lang="en" class="english">' + escapeText(english) + '</div>' : '') +
+        paragraph(flower.story) +
+        (date ? '<div class="colophon" aria-label="写作时间">' + escapeText(date) + '</div>' : '') +
+        details + related.map(item => link(item, ' · 特展')).join('') +
+        '</div></article></section>';
     } else if (show) {
       const pictures = show.photos.map(path => {
         const entry = works.get(path);
