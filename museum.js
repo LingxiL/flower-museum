@@ -22,7 +22,10 @@ function link(item, suffix = '') {
 }
 
 function paragraph(value) {
-  return value ? '<p>' + escapeText(value) + '</p>' : '';
+  return String(value ?? '').split(/\r?\n/)
+    .filter(line => line.trim())
+    .map(line => '<p>' + escapeText(line) + '</p>')
+    .join('');
 }
 
 function figure(work, flower, inShow = false) {
