@@ -58,7 +58,10 @@
         },
         {
           "title": "意大利南部的柠檬",
-          "photo": "/images/IMG_8999.JPG"
+          "photo": "/images/IMG_8999.JPG",
+          "photos": [
+            "/images/WechatIMG7.jpeg"
+          ]
         }
       ]
     }
