@@ -54,16 +54,22 @@ function thumb(f,w){
 function heading(f){
   return `<div class="flower-title"><h1>${escapeText(f.name)}</h1>${f.englishName?`<div class="english" lang="en">${escapeText(f.englishName)}</div>`:''}</div>`;
 }
-function room(f,shows){
+function archiveLinks(f,shows){
   const notes=Object.entries(labels).map(([k,label])=>f[k]?`<h2>${label}</h2>${paragraph(f[k])}`:'').join('')+
     (f.observations||[]).filter(o=>o.text).map(o=>`<h2>${escapeText(o.place||'地方观察')}</h2>${paragraph(o.text)}`).join('');
   const related=shows.filter(s=>f.works.some(w=>[w.photo,...(w.photos||[])].some(p=>s.photos.includes(p))));
+  return `    ${notes?`<details class="botany"><summary>植物档案</summary>${notes}</details>`:''}
+    ${related.map(s=>link(s,' · 特展')).join('')}`;
+}
+function room(f,shows){
   const tiles=f.works.map(w=>thumb(f,w)).join('');
   return `<section class="room">${back}<div class="hang ${f.works.length===1?'solo':f.layout==='offset'?'offset':''}">${heading(f)}${tiles||image(f.cover,f.name)}</div>
-    ${notes?`<details class="botany"><summary>植物档案</summary>${notes}</details>`:''}
-    ${related.map(s=>link(s,' · 特展')).join('')}</section>`;
+    ${archiveLinks(f,shows)}</section>`;
 }
-function artwork(f,w){
+function artwork(f,w,shows){
+  const single=f.works.length===1;
+  const backLink=single ? '<a href="#wall">← 回到馆藏</a>' :
+    `<a href="#${encodeURIComponent(f.key)}">← ${escapeText(f.name)}展厅</a>`;
   const i=f.works.indexOf(w), next=f.works[i+1],prev=f.works[i-1];
   const caption=[w.date,w.place].filter(Boolean).map(escapeText).join('　');
   const pics=[w.photo,...(w.photos||[])].map((src,n)=>`<figure>${image(src,workName(f,w))}${!n&&caption?`<figcaption><small>${caption}</small></figcaption>`:''}</figure>`).join('');
@@ -71,15 +77,20 @@ function artwork(f,w){
   const pager=(item,s)=>item?`<a href="#${encodeURIComponent(item.key)}">${s}　${escapeText(workName(f,item))}</a>`:'<span></span>';
 
   const featured=w.layout==='feature' && w.photos?.length;
-  const title=featured || w.subtitle
+  const title=(featured && (!single || w.title)) || w.subtitle
     ? `<div class="flower-title"><h1>${escapeText(workName(f,w))}</h1>${w.subtitle?`<div class="english" lang="${escapeText(w.language||'und')}">${escapeText(w.subtitle)}</div>`:''}</div>`
     : heading(f);
   const text=paragraph(w.note)+(w.writtenAt?`<div class="colophon" aria-label="写作时间">${escapeText(w.writtenAt)}</div>`:'');
-  const content=featured
+  const series=featured && w.photos.length>=2;
+  const short=series && w.note?.trim() && w.note.length<=160 && w.note.split('\n').filter(Boolean).length<=4;
+  const story=text ? `<div class="story-body">${text}</div>` : '';
+  const content=series
+    ? `<article class="duo series"><div class="opening">${title}${short?story:''}</div>${pics}${short?'':story}</article>`
+    : featured
     ? `<article class="duo">${title}${pics}${text?`<div class="story-body">${text}</div>`:''}</article>`
     : `<article class="spread${w.note?.trim()?' with-story':''}"><div class="plates">${pics}</div><div class="reading">${title}<div class="story-body">${text}</div></div></article>`;
-  return `<section class="archive"><nav class="workbar"><a href="#${encodeURIComponent(f.key)}">← ${escapeText(f.name)}展厅</a>${index}</nav>
-  ${content}${index?`<div class="pager">${pager(prev,'上一篇')}${pager(next,'下一篇')}</div>`:''}</section>`;
+  return `<section class="archive"><nav class="workbar">${backLink}${index}</nav>
+  ${content}${single?archiveLinks(f,shows):''}${index?`<div class="pager">${pager(prev,'上一篇')}${pager(next,'下一篇')}</div>`:''}</section>`;
 }
 
 function start(entrance, catalog, exhibitions, about) {
@@ -120,10 +131,10 @@ function start(entrance, catalog, exhibitions, about) {
     const entry = pages.get(route);
     if (entry) {
       document.title = workName(entry.flower,entry.work) + ' · ' + entrance.title;
-      main.innerHTML = artwork(entry.flower,entry.work);
+      main.innerHTML = artwork(entry.flower,entry.work,shows);
     } else if (flower) {
       document.title = flower.name + ' · ' + entrance.title;
-      main.innerHTML = room(flower,shows);
+      main.innerHTML = flower.works.length===1 ? artwork(flower,flower.works[0],shows) : room(flower,shows);
     } else if (show) {
       const pictures = show.photos.map(path => {
         const entry = works.get(path);
