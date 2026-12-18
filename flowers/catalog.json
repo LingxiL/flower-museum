@@ -5,6 +5,7 @@
       "id": "flower-4",
       "works": [
         {
+          "layout": "feature",
           "translate": false,
           "photo": "/images/flower-4.jpg",
           "photos": [
