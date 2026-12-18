@@ -61,9 +61,13 @@
           "photo": "/images/IMG_8999.JPG",
           "photos": [
             "/images/WechatIMG7.jpeg"
-          ]
+          ],
+          "layout": "feature",
+          "subtitle": "Limoni del Sud Italia",
+          "language": "it"
         }
-      ]
+      ],
+      "layout": "offset"
     }
   ]
 }

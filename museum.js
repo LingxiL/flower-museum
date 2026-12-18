@@ -59,7 +59,7 @@ function room(f,shows){
     (f.observations||[]).filter(o=>o.text).map(o=>`<h2>${escapeText(o.place||'地方观察')}</h2>${paragraph(o.text)}`).join('');
   const related=shows.filter(s=>f.works.some(w=>[w.photo,...(w.photos||[])].some(p=>s.photos.includes(p))));
   const tiles=f.works.map(w=>thumb(f,w)).join('');
-  return `<section class="room">${back}<div class="hang ${f.works.length===1?'solo':''}">${heading(f)}${tiles||image(f.cover,f.name)}</div>
+  return `<section class="room">${back}<div class="hang ${f.works.length===1?'solo':f.layout==='offset'?'offset':''}">${heading(f)}${tiles||image(f.cover,f.name)}</div>
     ${notes?`<details class="botany"><summary>植物档案</summary>${notes}</details>`:''}
     ${related.map(s=>link(s,' · 特展')).join('')}</section>`;
 }
@@ -69,11 +69,17 @@ function artwork(f,w){
   const pics=[w.photo,...(w.photos||[])].map((src,n)=>`<figure>${image(src,workName(f,w))}${!n&&caption?`<figcaption><small>${caption}</small></figcaption>`:''}</figure>`).join('');
   const index=f.works.length>1?`<details class="work-index"><summary><span class="current">${escapeText(workName(f,w))}</span>${i+1} / ${f.works.length}　全部作品</summary><div>${f.works.map(item=>thumb(f,item)).join('')}</div></details>`:'';
   const pager=(item,s)=>item?`<a href="#${encodeURIComponent(item.key)}">${s}　${escapeText(workName(f,item))}</a>`:'<span></span>';
+
+  const featured=w.layout==='feature' && w.photos?.length;
+  const title=featured || w.subtitle
+    ? `<div class="flower-title"><h1>${escapeText(workName(f,w))}</h1>${w.subtitle?`<div class="english" lang="${escapeText(w.language||'und')}">${escapeText(w.subtitle)}</div>`:''}</div>`
+    : heading(f);
+  const text=paragraph(w.note)+(w.writtenAt?`<div class="colophon" aria-label="写作时间">${escapeText(w.writtenAt)}</div>`:'');
+  const content=featured
+    ? `<article class="duo">${title}${pics}${text?`<div class="story-body">${text}</div>`:''}</article>`
+    : `<article class="spread${w.note?.trim()?' with-story':''}"><div class="plates">${pics}</div><div class="reading">${title}<div class="story-body">${text}</div></div></article>`;
   return `<section class="archive"><nav class="workbar"><a href="#${encodeURIComponent(f.key)}">← ${escapeText(f.name)}展厅</a>${index}</nav>
-  <article class="spread${w.note?.trim()?' with-story':''}"><div class="plates">${pics}</div>
-  <div class="reading">${heading(f)}<div class="story-body">${paragraph(w.note)}
-  ${w.writtenAt?`<div class="colophon" aria-label="写作时间">${escapeText(w.writtenAt)}</div>`:''}
-  </div></div></article>${index?`<div class="pager">${pager(prev,'上一篇')}${pager(next,'下一篇')}</div>`:''}</section>`;
+  ${content}${index?`<div class="pager">${pager(prev,'上一篇')}${pager(next,'下一篇')}</div>`:''}</section>`;
 }
 
 function start(entrance, catalog, exhibitions, about) {
@@ -152,3 +158,16 @@ Promise.all(['entrance','flowers/catalog','exhibitions/catalog','about'].map(rea
     console.error(error);
     main.innerHTML = '<section>馆藏暂时无法加载。<button onclick="location.reload()">重新打开</button></section>';
   });
+
+main.addEventListener('click',event=>{
+  const img=event.target.closest('.duo figure img');
+  if(!img)return;
+  const box=document.createElement('dialog');
+  box.className='zoom';
+  box.append(img.cloneNode());
+  box.title='点击关闭';
+  box.onclick=()=>box.close();
+  box.onclose=()=>box.remove();
+  document.body.append(box);
+  box.showModal();
+});

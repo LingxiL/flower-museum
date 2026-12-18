@@ -1,0 +1,38 @@
+name: 外文副题
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        type: string
+        required: false
+        default: '{}'
+permissions:
+  contents: write
+concurrency:
+  group: subtitle-drafts
+  cancel-in-progress: false
+jobs:
+  translate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 生成候选译文
+        run: python .github/translate.py
+      - name: 仅写回本次候选译文
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- flowers/catalog.json; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add flowers/catalog.json
+          git commit -m '更新作品候选译文，保留正式副题'
+          gh auth setup-git
+          git push origin HEAD:main

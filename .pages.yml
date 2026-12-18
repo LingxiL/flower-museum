@@ -7,6 +7,14 @@ content:
   type: file
   format: json
   path: flowers/catalog.json
+  actions:
+  - name: translate
+    label: 生成外文副题
+    workflow: translate.yml
+    confirm:
+      title: 生成外文副题
+      message: 请先保存。只翻译已勾选的作品名，结果存入候选译文。完成后刷新页面查看，正式副题保持不变。
+      button: 开始翻译
   fields:
   - name: flowers
     label: 花档案
@@ -30,6 +38,13 @@ content:
     - name: cover
       label: 馆藏墙封面（可选，默认第一幅作品）
       type: image
+    - name: layout
+      label: 展厅陈列
+      type: select
+      options:
+        values:
+        - {value: default, label: 常规}
+        - {value: offset, label: 错落}
     - name: works
       label: 独立作品（每件可配多张图和一篇故事）
       type: object
@@ -44,6 +59,34 @@ content:
         hidden: true
       - name: title
         label: 作品名（如 意大利南部的柠檬）
+        type: string
+      - name: layout
+        label: 作品排版
+        type: select
+        options:
+          values:
+          - {value: default, label: 文学摄影集}
+          - {value: feature, label: 主与次}
+      - name: language
+        label: 外文语言
+        type: select
+        options:
+          values:
+          - {value: en, label: 英语}
+          - {value: it, label: 意大利语}
+          - {value: fr, label: 法语}
+          - {value: ja, label: 日语}
+          - {value: es, label: 西班牙语}
+          - {value: de, label: 德语}
+          - {value: und, label: 其他（手动）}
+      - name: translate
+        label: 待翻译（选好语言并保存后，点页面上的「生成外文副题」）
+        type: boolean
+      - name: translationDraft
+        label: 候选译文（公开仓库可见，网页不展示。确认后复制到下方）
+        type: string
+      - name: subtitle
+        label: 外文副题（正式展示，可自由填写）
         type: string
       - name: photo
         label: 主图（展厅入口）
