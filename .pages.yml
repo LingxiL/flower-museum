@@ -31,17 +31,28 @@ content:
       label: 馆藏墙封面（可选，默认第一幅作品）
       type: image
     - name: works
-      label: 作品
+      label: 独立作品（每件可配多张图和一篇故事）
       type: object
-      list: true
+      list:
+        collapsible:
+          collapsed: true
+          summary: "{title}"
       fields:
+      - name: id
+        label: 固定编号
+        type: string
+        hidden: true
+      - name: title
+        label: 作品名（如 意大利南部的柠檬）
+        type: string
       - name: photo
-        label: 作品图片
+        label: 主图（展厅入口）
         type: image
         required: true
-      - name: title
-        label: 作品名
-        type: string
+      - name: photos
+        label: 同一件作品的其他图片（可选）
+        type: image
+        list: true
       - name: date
         label: 拍摄日期
         type: string
@@ -49,14 +60,22 @@ content:
         label: 地点
         type: string
       - name: note
-        label: 作品故事
+        label: 作品故事（可选）
         type: text
-    - name: story
-      label: 关于这朵花的故事
-      type: text
-    - name: writtenAt
-      label: 写作落款（可选，如 2026 年冬 或 2026.12.17）
-      type: string
+      - name: writtenAt
+        label: 写作落款（可选）
+        type: string
+    - name: observations
+      label: 地方观察（可选，收在植物档案中）
+      type: object
+      list: true
+      fields:
+      - name: place
+        label: 地点
+        type: string
+      - name: text
+        label: 观察记录
+        type: text
     - name: botany
       label: 别名、学名与科属
       type: text

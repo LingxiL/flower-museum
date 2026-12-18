@@ -30,7 +30,7 @@ function paragraph(value) {
 
 function figure(work, flower, inShow = false) {
   const caption = [work.title, work.date, work.place].filter(Boolean).join('　');
-  const credit = inShow && flower ? link(flower) + '<br>' : '';
+  const credit = inShow && flower ? '<a href="#' + encodeURIComponent(work.key) + '">' + escapeText(flower.name) + '</a><br>' : '';
   return '<figure>' + image(work.photo, work.title || flower?.name || '展览作品') +
     '<figcaption>' + credit + '<small>' + escapeText(caption) + '</small>' +
     paragraph(work.note) + '</figcaption></figure>';
@@ -45,10 +45,41 @@ function tile(flower) {
     escapeText(flower.name) + '</label></a>';
 }
 
+
+function workName(f,w){return w.title || w.place || f.name}
+function thumb(f,w){
+  const n=String(f.works.indexOf(w)+1).padStart(2,'0');
+  return `<a class="piece" href="#${encodeURIComponent(w.key)}">${image(w.photo,workName(f,w))}<span><i>${n}</i>${escapeText(workName(f,w))}</span></a>`;
+}
+function heading(f){
+  return `<div class="flower-title"><h1>${escapeText(f.name)}</h1>${f.englishName?`<div class="english" lang="en">${escapeText(f.englishName)}</div>`:''}</div>`;
+}
+function room(f,shows){
+  const notes=Object.entries(labels).map(([k,label])=>f[k]?`<h2>${label}</h2>${paragraph(f[k])}`:'').join('')+
+    (f.observations||[]).filter(o=>o.text).map(o=>`<h2>${escapeText(o.place||'地方观察')}</h2>${paragraph(o.text)}`).join('');
+  const related=shows.filter(s=>f.works.some(w=>[w.photo,...(w.photos||[])].some(p=>s.photos.includes(p))));
+  const tiles=f.works.map(w=>thumb(f,w)).join('');
+  return `<section class="room">${back}<div class="hang ${f.works.length===1?'solo':''}">${heading(f)}${tiles||image(f.cover,f.name)}</div>
+    ${notes?`<details class="botany"><summary>植物档案</summary>${notes}</details>`:''}
+    ${related.map(s=>link(s,' · 特展')).join('')}</section>`;
+}
+function artwork(f,w){
+  const i=f.works.indexOf(w), next=f.works[i+1],prev=f.works[i-1];
+  const caption=[w.date,w.place].filter(Boolean).map(escapeText).join('　');
+  const pics=[w.photo,...(w.photos||[])].map((src,n)=>`<figure>${image(src,workName(f,w))}${!n&&caption?`<figcaption><small>${caption}</small></figcaption>`:''}</figure>`).join('');
+  const index=f.works.length>1?`<details class="work-index"><summary><span class="current">${escapeText(workName(f,w))}</span>${i+1} / ${f.works.length}　全部作品</summary><div>${f.works.map(item=>thumb(f,item)).join('')}</div></details>`:'';
+  const pager=(item,s)=>item?`<a href="#${encodeURIComponent(item.key)}">${s}　${escapeText(workName(f,item))}</a>`:'<span></span>';
+  return `<section class="archive"><nav class="workbar"><a href="#${encodeURIComponent(f.key)}">← ${escapeText(f.name)}展厅</a>${index}</nav>
+  <article class="spread${w.note?.trim()?' with-story':''}"><div class="plates">${pics}</div>
+  <div class="reading">${heading(f)}<div class="story-body">${paragraph(w.note)}
+  ${w.writtenAt?`<div class="colophon" aria-label="写作时间">${escapeText(w.writtenAt)}</div>`:''}
+  </div></div></article>${index?`<div class="pager">${pager(prev,'上一篇')}${pager(next,'下一篇')}</div>`:''}</section>`;
+}
+
 function start(entrance, catalog, exhibitions, about) {
   const flowers = catalog.flowers || [];
   const shows = exhibitions.shows || [];
-  const works = new Map();
+  const works = new Map(), pages = new Map();
   const keys = new Set();
   function assignKey(item, base) {
     let key = base;
@@ -60,7 +91,12 @@ function start(entrance, catalog, exhibitions, about) {
   for (const flower of flowers) {
     assignKey(flower, flower.id || 'flower-' + flower.name);
     flower.works ||= [];
-    for (const work of flower.works) works.set(work.photo, {work, flower});
+    if (!flower.works.length && flower.cover) flower.works.push({photo:flower.cover,note:flower.story,writtenAt:flower.writtenAt});
+    for (const work of flower.works) {
+      assignKey(work, flower.key + '/' + (work.id || work.photo.split('/').pop()));
+      pages.set(work.key,{work,flower});
+      for (const photo of [work.photo,...(work.photos||[])]) works.set(photo,{work,flower});
+    }
   }
   for (const show of shows) {
     assignKey(show, show.id || 'show-' + show.title);
@@ -75,28 +111,17 @@ function start(entrance, catalog, exhibitions, about) {
     const flower = flowers.find(item => item.key === route);
     const show = shows.find(item => item.key === route);
     document.title = entrance.title;
-    if (flower) {
-      const details = Object.entries(labels).map(([key, label]) => flower[key] ?
-        '<h2>' + label + '</h2>' + paragraph(flower[key]) : '').join('');
-      const related = shows.filter(exhibit => flower.works.some(work => exhibit.photos.includes(work.photo)));
-      const english = flower.englishName?.trim();
-      const date = String(flower.writtenAt ?? '').trim();
-      const pictures = flower.works.length
-        ? flower.works.map(work => figure(work, flower)).join('')
-        : image(flower.cover, flower.name);
-      main.innerHTML = '<section class="archive">' + back +
-        '<article class="spread' + (pictures && flower.story?.trim() ? ' with-story' : '') + '">' +
-        (pictures ? '<div class="plates">' + pictures + '</div>' : '') +
-        '<div class="reading"><div class="flower-title"><h1>' + escapeText(flower.name) + '</h1>' +
-        (english ? '<div lang="en" class="english">' + escapeText(english) + '</div>' : '') +
-        '</div><div class="story-body">' + paragraph(flower.story) +
-        (date ? '<div class="colophon" aria-label="写作时间">' + escapeText(date) + '</div>' : '') +
-        details + related.map(item => link(item, ' · 特展')).join('') +
-        '</div></div></article></section>';
+    const entry = pages.get(route);
+    if (entry) {
+      document.title = workName(entry.flower,entry.work) + ' · ' + entrance.title;
+      main.innerHTML = artwork(entry.flower,entry.work);
+    } else if (flower) {
+      document.title = flower.name + ' · ' + entrance.title;
+      main.innerHTML = room(flower,shows);
     } else if (show) {
       const pictures = show.photos.map(path => {
         const entry = works.get(path);
-        return figure(entry?.work || {photo:path}, entry?.flower, true);
+        return figure({...entry?.work,photo:path,note:''}, entry?.flower, true);
       });
       main.innerHTML = '<section>' + back + '<h1>' + escapeText(show.title) + '</h1><small>' +
         escapeText(show.period) + '</small>' + paragraph(show.intro) + pictures.join('') + back + '</section>';
