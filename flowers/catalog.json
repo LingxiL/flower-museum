@@ -7,8 +7,16 @@
         {
           "translate": false,
           "photo": "/images/flower-4.jpg",
+          "photos": [
+            "/images/IMG_4091.jpg",
+            "/images/L1347575.JPG",
+            "/images/IMG_1388.jpg",
+            "/images/L1347579.JPG",
+            "/images/L1347539.JPG"
+          ],
           "date": "2026.10.04",
-          "place": "雅鲁藏布大峡谷"
+          "place": "雅鲁藏布大峡谷",
+          "note": "雅尼湿地的尼洋河慢慢汇入到雅鲁藏布大峡谷，蓝色的河水也即将拥抱泥沙。\n\n眼睛所及，村子里的、头顶上的、手边的、远处的树木，全部都是藏柳，摘了一支做成手环，放在坦克300里，想要带走这抹绿色。"
         }
       ]
     },
